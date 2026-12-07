@@ -84,3 +84,57 @@ SELECT audit_id,
 FROM v_audit_ratings
 WHERE rating_id = 1
 ORDER BY audit_id;
+
+
+PROMPT
+PROMPT ===== Q6 (HOW) Status transitions of subscription 2 =====
+-- Plan and end date before and after each change.
+SELECT audit_id,
+       TO_CHAR(changed_at, 'YYYY-MM-DD HH24:MI:SS') AS changed_at,
+       operation, actor, reason, old_plan, new_plan, old_end_date, new_end_date
+FROM v_audit_subscriptions
+WHERE subscription_id = 2
+ORDER BY audit_id;
+
+PROMPT
+PROMPT ===== Q7 (WHY) Every cascade change and the change that caused it =====
+-- Shows which automatic changes happened because of which user action.
+SELECT e.audit_id AS effect_id, e.table_name AS effect_table, e.row_id AS effect_row,
+       e.changed_columns,
+       c.audit_id AS cause_id, c.table_name AS cause_table, c.row_id AS cause_row,
+       c.operation AS cause_op, c.actor, c.reason
+FROM audit_log e
+JOIN audit_log c ON c.audit_id = e.caused_by_audit_id
+ORDER BY e.audit_id;
+
+PROMPT
+PROMPT ===== Q8 (WHY) Which rows were deleted, by whom, and what did they hold? =====
+-- The log keeps the deleted data, so removed records can be explained and restored.
+SELECT audit_id,
+       TO_CHAR(changed_at, 'YYYY-MM-DD HH24:MI:SS') AS changed_at,
+       table_name, row_id, actor, reason,
+       DBMS_LOB.SUBSTR(old_values, 200, 1) AS deleted_data
+FROM audit_log
+WHERE operation = 'DELETE'
+ORDER BY audit_id;
+
+PROMPT
+PROMPT ===== Q9 (HOW) Trace one transaction: closing the temporary account =====
+-- All changes made together, found through the shared transaction id.
+-- Expected: the user delete, the rating delete, and the movie average update.
+SELECT a.audit_id, a.table_name, a.row_id, a.operation, a.origin, a.changed_columns, a.actor
+FROM audit_log a
+WHERE a.txn_id = (SELECT txn_id
+                  FROM audit_log
+                  WHERE table_name = 'USERS'
+                    AND operation = 'DELETE'
+                    AND JSON_VALUE(old_values, '$.email') = 'temp@example.com')
+ORDER BY a.audit_id;
+
+PROMPT
+PROMPT ===== Q10 (WHERE) Activity summary by person and table =====
+-- How many changes each actor made, on which table, and what kind.
+SELECT actor, table_name, operation, COUNT(*) AS changes
+FROM audit_log
+GROUP BY actor, table_name, operation
+ORDER BY actor, table_name, operation;
