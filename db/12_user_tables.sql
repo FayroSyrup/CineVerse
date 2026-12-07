@@ -11,8 +11,10 @@ CREATE TABLE ratings (
   CONSTRAINT ck_ratings_value CHECK (rating_value BETWEEN 0 AND 10),
   CONSTRAINT fk_ratings_movie FOREIGN KEY (movie_id)
     REFERENCES movies (movie_id) ON DELETE CASCADE,
+    -- User ratings are deleted by trg_cleanup_user_ratings
+  -- before the parent user is removed.
   CONSTRAINT fk_ratings_user FOREIGN KEY (user_id)
-    REFERENCES users (user_id) ON DELETE CASCADE
+    REFERENCES users (user_id)
 );
 
 CREATE TABLE reviews (
