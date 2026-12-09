@@ -51,6 +51,14 @@ export function str(value: unknown): string | undefined {
 // Reads the reason for a change from the X-Change-Reason header.
 export function reasonOf(req: Request, fallback: string): string {
   const header = req.headers['x-change-reason'];
-  const text = str(Array.isArray(header) ? header[0] : header);
+  let text = str(Array.isArray(header) ? header[0] : header);
+  if (text) {
+    // The GUI sends the reason URL encoded, so any language works in a header.
+    try {
+      text = decodeURIComponent(text);
+    } catch {
+      // not encoded, keep the text as it is
+    }
+  }
   return (text ?? fallback).slice(0, 500);
 }
