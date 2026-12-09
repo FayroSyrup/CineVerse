@@ -1,0 +1,210 @@
+﻿
+===== Q1 (WHY) Why was movie 1 (The Dark Knight) changed? =====
+
+  AUDIT_ID CHANGED_AT	       OPERAT CHANGED_COLUMNS	       ACTOR		      REASON			       ORIGIN  CAUSE_TABLE
+---------- ------------------- ------ ------------------------ ---------------------- -------------------------------- ------- --------------------------------------------------
+CAUSE_ROW											     CAUSE_
+---------------------------------------------------------------------------------------------------- ------
+	 4 2026-12-09 14:39:29 UPDATE avg_rating	       ayan@example.com       Changed mind after a rewatch     CASCADE RATINGS
+1												     UPDATE
+
+	 7 2026-12-09 14:39:29 UPDATE subtitle		       admin@cineverse.com    Added subtitle information       DIRECT
+
+
+
+2 rows selected.
+
+
+===== Q2 (HOW) How did Interstellar's average rating reach its current value? =====
+
+CHANGED_AT	    OLD_AVG_RATING NEW_AVG_RATING OLD_RATING_COUNT NEW_RATING_COUNT RATING RATING_ADDED
+------------------- -------------- -------------- ---------------- ---------------- ------ ------------
+RATED_BY
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+2026-12-09 14:39:29	       8.8		9		 2		  3 INSERT	    9.5
+ayan@example.com
+
+
+1 row selected.
+
+
+===== Q3 (WHERE) Which ratings does Interstellar's average come from? =====
+
+ RATING_ID
+----------
+RATER
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+RATING_VALUE
+------------
+RECORDED_BY
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+RECORDED_AT
+-------------------
+	 6
+Mim Chowdhury
+	 8.5
+
+
+
+	 7
+Rafi Ahmed
+	   9
+
+
+
+      1000
+Ayan Rahman
+	 9.5
+ayan@example.com
+2026-12-09 14:39:29
+
+
+3 rows selected.
+
+
+===== Q4 (WHERE) Everything the admin did, on any table =====
+
+  AUDIT_ID CHANGED_AT	       TABLE_NAME	    ROW_ID   OPERAT ORIGIN  REASON
+---------- ------------------- -------------------- -------- ------ ------- --------------------------------
+	 5 2026-12-09 14:39:29 MOVIE_EARNINGS	    2	     UPDATE DIRECT  Corrected figure from studio rep
+									    ort
+
+	 6 2026-12-09 14:39:29 USER_SUBSCRIPTIONS   2	     UPDATE DIRECT  User upgraded plan
+	 7 2026-12-09 14:39:29 MOVIES		    1	     UPDATE DIRECT  Added subtitle information
+	13 2026-12-09 14:39:29 USERS		    1000     INSERT DIRECT  Created temporary account
+	16 2026-12-09 14:39:29 RATINGS		    1001     DELETE DIRECT  Account closed on request
+	17 2026-12-09 14:39:29 MOVIES		    2	     UPDATE CASCADE Account closed on request
+	18 2026-12-09 14:39:29 USERS		    1000     DELETE DIRECT  Account closed on request
+	19 2026-12-09 14:39:29 MOVIES		    1000     INSERT DIRECT  Added test title
+	20 2026-12-09 14:39:29 RATINGS		    1002     INSERT DIRECT  Added test title
+	21 2026-12-09 14:39:29 MOVIES		    1000     UPDATE CASCADE Added test title
+	22 2026-12-09 14:39:29 RATINGS		    1002     DELETE DIRECT  Removed test title
+	23 2026-12-09 14:39:29 MOVIES		    1000     DELETE DIRECT  Removed test title
+
+12 rows selected.
+
+
+===== Q5 (HOW) Life of rating 1: how did it change? =====
+
+  AUDIT_ID CHANGED_AT	       OPERAT ACTOR		     REASON			      OLD_RATING NEW_RATING
+---------- ------------------- ------ ---------------------- -------------------------------- ---------- ----------
+	 3 2026-12-09 14:39:29 UPDATE ayan@example.com	     Changed mind after a rewatch	     9.5	  8
+
+1 row selected.
+
+
+===== Q6 (HOW) Status transitions of subscription 2 =====
+
+  AUDIT_ID CHANGED_AT	       OPERAT ACTOR		     REASON
+---------- ------------------- ------ ---------------------- --------------------------------
+OLD_PLAN
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+NEW_PLAN
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+OLD_END_DATE				 NEW_END_DATE
+---------------------------------------- ----------------------------------------
+	 6 2026-12-09 14:39:29 UPDATE admin@cineverse.com    User upgraded plan
+Basic
+Premium
+2025-07-31				 2025-12-31
+
+
+1 row selected.
+
+
+===== Q7 (WHY) Every cascade change and the change that caused it =====
+
+ EFFECT_ID EFFECT_TABLE 				      EFFECT_ROW											   CHANGED_COLUMNS	      CAUSE_ID
+---------- -------------------------------------------------- ---------------------------------------------------------------------------------------------------- ------------------------ ----------
+CAUSE_TABLE					   CAUSE_ROW												CAUSE_ ACTOR		      REASON
+-------------------------------------------------- ---------------------------------------------------------------------------------------------------- ------ ---------------------- --------------------------------
+	 2 MOVIES					      4 												   avg_rating,rating_count	     1
+RATINGS 					   1000 												INSERT ayan@example.com       Rated after watching again
+
+	 4 MOVIES					      1 												   avg_rating			     3
+RATINGS 					   1													UPDATE ayan@example.com       Changed mind after a rewatch
+
+	 9 FAN_COMMUNITIES				      1 												   total_members		     8
+USER_FAN_COMMUNITIES				   4-1													INSERT tanvir@example.com     Joined the fan community
+
+	11 FAN_COMMUNITIES				      1 												   total_members		    10
+USER_FAN_COMMUNITIES				   3-1													DELETE mim@example.com	      Left the fan community
+
+	15 MOVIES					      2 												   avg_rating,rating_count	    14
+RATINGS 					   1001 												INSERT temp@example.com       Rated a movie
+
+	17 MOVIES					      2 												   avg_rating,rating_count	    16
+RATINGS 					   1001 												DELETE admin@cineverse.com    Account closed on request
+
+	21 MOVIES					      1000												   avg_rating,rating_count	    20
+RATINGS 					   1002 												INSERT admin@cineverse.com    Added test title
+
+
+7 rows selected.
+
+
+===== Q8 (WHY) Which rows were deleted, by whom, and what did they hold? =====
+
+  AUDIT_ID CHANGED_AT	       TABLE_NAME	    ROW_ID   ACTOR		    REASON			     DELETED_DATA
+---------- ------------------- -------------------- -------- ---------------------- -------------------------------- ------------------------------------------------------------
+	10 2026-12-09 14:39:29 USER_FAN_COMMUNITIES 3-1      mim@example.com	    Left the fan community	     {"user_id":3,"community_id":1}
+	12 2026-12-09 14:39:29 REVIEWS		    2	     sadia@example.com	    Removed my own review	     {"review_id":2,"movie_id":3,"user_id":5,"review_text":"Confu
+														     sing at first, but worth watching twice.","likes":2,"review_
+														     date":"2025-03-05T00:00:00"}
+
+	16 2026-12-09 14:39:29 RATINGS		    1001     admin@cineverse.com    Account closed on request	     {"rating_id":1001,"movie_id":2,"user_id":1000,"rating_value"
+														     :5,"rating_date":"2026-12-09T14:39:29"}
+
+	18 2026-12-09 14:39:29 USERS		    1000     admin@cineverse.com    Account closed on request	     {"user_id":1000,"name":"Temp User","email":"temp@example.com
+														     ","gender":null,"role":"USER","join_date":"2026-12-09T14:39:
+														     29","image_url":null,"password_fingerprint":"682c1373c4f2"}
+
+	22 2026-12-09 14:39:29 RATINGS		    1002     admin@cineverse.com    Removed test title		     {"rating_id":1002,"movie_id":1000,"user_id":2,"rating_value"
+														     :6,"rating_date":"2026-12-09T14:39:29"}
+
+	23 2026-12-09 14:39:29 MOVIES		    1000     admin@cineverse.com    Removed test title		     {"movie_id":1000,"title":"Demo Movie","director_id":3,"produ
+														     ction_house_id":1,"release_date":null,"duration_min":null,"l
+														     anguage":null,"description":null,"subtitle":null,"image_url"
+														     :null,"avg_rating":6
+
+
+6 rows selected.
+
+
+===== Q9 (HOW) Trace one transaction: closing the temporary account =====
+
+  AUDIT_ID TABLE_NAME		ROW_ID	 OPERAT ORIGIN	CHANGED_COLUMNS 	 ACTOR
+---------- -------------------- -------- ------ ------- ------------------------ ----------------------
+	16 RATINGS		1001	 DELETE DIRECT				 admin@cineverse.com
+	17 MOVIES		2	 UPDATE CASCADE avg_rating,rating_count  admin@cineverse.com
+	18 USERS		1000	 DELETE DIRECT				 admin@cineverse.com
+
+3 rows selected.
+
+
+===== Q10 (WHERE) Activity summary by person and table =====
+
+ACTOR		       TABLE_NAME	    OPERAT    CHANGES
+---------------------- -------------------- ------ ----------
+admin@cineverse.com    MOVIES		    DELETE	    1
+admin@cineverse.com    MOVIES		    INSERT	    1
+admin@cineverse.com    MOVIES		    UPDATE	    3
+admin@cineverse.com    MOVIE_EARNINGS	    UPDATE	    1
+admin@cineverse.com    RATINGS		    DELETE	    2
+admin@cineverse.com    RATINGS		    INSERT	    1
+admin@cineverse.com    USERS		    DELETE	    1
+admin@cineverse.com    USERS		    INSERT	    1
+admin@cineverse.com    USER_SUBSCRIPTIONS   UPDATE	    1
+ayan@example.com       MOVIES		    UPDATE	    2
+ayan@example.com       RATINGS		    INSERT	    1
+ayan@example.com       RATINGS		    UPDATE	    1
+mim@example.com        FAN_COMMUNITIES	    UPDATE	    1
+mim@example.com        USER_FAN_COMMUNITIES DELETE	    1
+sadia@example.com      REVIEWS		    DELETE	    1
+tanvir@example.com     FAN_COMMUNITIES	    UPDATE	    1
+tanvir@example.com     USER_FAN_COMMUNITIES INSERT	    1
+temp@example.com       MOVIES		    UPDATE	    1
+temp@example.com       RATINGS		    INSERT	    1
+
+19 rows selected.
+
