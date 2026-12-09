@@ -69,8 +69,19 @@ bash scripts/reset-db.sh          # Git Bash
 ```
 This runs `db/run_all.sql` in this order: drop old objects, create tables, load sample data, create audit tables, create triggers. Sample data loads before the triggers so the audit log starts clean.
 
-### 4. Backend and frontend
-Coming in a later phase.
+### 4. Start the API
+```bash
+cd server
+cp .env.example .env
+npm install
+npm run dev
+```
+Set `DB_PORT` in `server/.env` to the same number as `ORACLE_PORT` in the root `.env`, and put any long random text in `JWT_SECRET`. The API runs at http://localhost:4000. Check it with http://localhost:4000/api/health
+
+Demo logins: `admin@cineverse.com` / `Admin@1234`, and `ayan@example.com` / `Demo@1234`.
+
+### 5. Start the GUI
+Coming in the next phase.
 
 ## 🏗️ System Architecture
 
