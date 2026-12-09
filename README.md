@@ -81,7 +81,15 @@ Set `DB_PORT` in `server/.env` to the same number as `ORACLE_PORT` in the root `
 Demo logins: `admin@cineverse.com` / `Admin@1234`, and `ayan@example.com` / `Demo@1234`.
 
 ### 5. Start the GUI
-Coming in the next phase.
+Open a second terminal:
+```bash
+cd client
+npm install
+npm run dev
+```
+Open http://localhost:3000 and log in with a demo account. Admins also see the audit log and provenance pages.
+
+Start order: Docker (Oracle), then the API, then the GUI.
 
 ## 🏗️ System Architecture
 
